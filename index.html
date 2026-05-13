@@ -1,0 +1,76 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+
+public class Main {
+    public static void main(String[] args) {
+        // Створення головного вікна
+        JFrame frame = new JFrame("Tutor Assistant - Course Calculator");
+        frame.setSize(450, 550);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setLayout(new FlowLayout(FlowLayout.CENTER, 10, 15));
+
+        // 1. JLabel (Текстовий підпис)
+        frame.add(new JLabel("Предмет:"));
+
+        // 2. JComboBox (Випадаючий список)
+        String[] subjects = {"Математика", "Інформатика", "Програмування"};
+        JComboBox<String> subjectBox = new JComboBox<>(subjects);
+        frame.add(subjectBox);
+
+        // 3. JTextField (Поле для введення ціни)
+        frame.add(new JLabel("Ціна за годину (грн):"));
+        JTextField priceField = new JTextField("300", 10);
+        frame.add(priceField);
+
+        // 4. JSpinner (Вибір кількості занять)
+        frame.add(new JLabel("К-сть занять:"));
+        SpinnerModel model = new SpinnerNumberModel(1, 1, 100, 1);
+        JSpinner countSpinner = new JSpinner(model);
+        frame.add(countSpinner);
+
+        // 5. JCheckBox (Вибір опції податку)
+        JCheckBox taxCheckBox = new JCheckBox("Врахувати податок (5% ФОП)");
+        frame.add(taxCheckBox);
+
+        // 6. JButton (Кнопка розрахунку)
+        JButton calcButton = new JButton("Розрахувати вартість");
+        frame.add(calcButton);
+
+        // 7. JTextArea (Поле результату)
+        JTextArea resultArea = new JTextArea(8, 35);
+        resultArea.setEditable(false);
+        resultArea.setBorder(BorderFactory.createEtchedBorder());
+        frame.add(new JScrollPane(resultArea));
+
+        // Логіка кнопки
+        calcButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                try {
+                    double price = Double.parseDouble(priceField.getText());
+                    int count = (int) countSpinner.getValue();
+                    String subject = (String) subjectBox.getSelectedItem();
+                    
+                    double total = price * count;
+                    String report = "--- Звіт про курс ---\n";
+                    report += "Предмет: " + subject + "\n";
+                    report += "Базова вартість: " + total + " грн\n";
+
+                    if (taxCheckBox.isSelected()) {
+                        double tax = total * 0.05;
+                        report += "Податок (5%): -" + tax + " грн\n";
+                        report += "Чистий прибуток: " + (total - tax) + " грн\n";
+                    }
+
+                    resultArea.setText(report);
+                } catch (NumberFormatException ex) {
+                    resultArea.setText("Помилка: Введіть коректну ціну!");
+                }
+            }
+        });
+
+        frame.setVisible(true);
+    }
+}
